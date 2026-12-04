@@ -136,8 +136,8 @@ void test(){
     std::cout<<"K05 differential NOT RUN (compile with K80_COMPARE_K05)\n";
 #endif
 }
-void bench(unsigned mode){
-    constexpr size_t rows=1024,cols=4096,reps=15;size_t stride=cols/N*B;
+void bench(unsigned mode,size_t rows=1024,size_t cols=4096){
+    constexpr size_t reps=15;size_t stride=cols/N*B;
     std::vector<Byte>w(rows*stride);View v{w.data(),w.size(),0,rows,cols,stride};
     std::vector<float>x(cols),y(rows),original(rows);std::vector<Group>scratch(cols/N);Rng r;fill(w,v,x,r);
     reference(v,x,original);using Clock=std::chrono::steady_clock;std::vector<double>enc,mat,total;double err=0,norm=0;size_t hist[4]={};
@@ -151,5 +151,6 @@ int main(int argc,char**argv){try{
     static_assert(sizeof(float)==4&&std::numeric_limits<float>::is_iec559,"binary32 required");
     if(argc==2&&std::string(argv[1])=="test"){lab::test();return 0;}
     if(argc==2&&std::string(argv[1])=="bench"){std::cout<<"mode,rows,cols,encode_us,consume_us,total_us,relative_l2,depth0,depth1,depth2,depth3,scratch_bytes\n";for(unsigned m=0;m<=4;++m)lab::bench(m);return 0;}
-    std::cerr<<"usage: basis_lab test|bench (synthetic host only; real model/GPU unavailable)\n";return 2;
+    if(argc==2&&std::string(argv[1])=="sweep"){std::cout<<"mode,rows,cols,encode_us,consume_us,total_us,relative_l2,depth0,depth1,depth2,depth3,scratch_bytes\n";for(size_t cols:{128u,1024u,4096u})for(size_t rows:{1u,4u,16u,64u,256u,1024u})for(unsigned m=0;m<=4;++m)lab::bench(m,rows,cols);return 0;}
+    std::cerr<<"usage: basis_lab test|bench|sweep (synthetic host only; real model/GPU unavailable)\n";return 2;
 }catch(const std::exception&e){std::cerr<<e.what()<<'\n';return 1;}}
